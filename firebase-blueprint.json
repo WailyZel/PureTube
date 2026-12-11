@@ -1,0 +1,266 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile synchronized across Android and desktop PureTube clients",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Synced user preferences across devices",
+      "type": "object",
+      "properties": {
+        "themeMode": { "type": "string" },
+        "accentPreset": { "type": "string" },
+        "dynamicColor": { "type": "boolean" },
+        "defaultPlaybackQuality": { "type": "string" },
+        "defaultDownloadQuality": { "type": "string" },
+        "wifiOnlyDownloads": { "type": "boolean" },
+        "sponsorBlockEnabled": { "type": "boolean" },
+        "watchHistoryEnabled": { "type": "boolean" },
+        "preferOriginalAudio": { "type": "boolean" },
+        "watchedDisplayMode": { "type": "string" },
+        "watchedThresholdPercent": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "themeMode",
+        "accentPreset",
+        "dynamicColor",
+        "defaultPlaybackQuality",
+        "defaultDownloadQuality",
+        "wifiOnlyDownloads",
+        "sponsorBlockEnabled",
+        "watchHistoryEnabled",
+        "preferOriginalAudio",
+        "watchedDisplayMode",
+        "watchedThresholdPercent",
+        "updatedAt"
+      ]
+    },
+    "CloudSubscription": {
+      "title": "CloudSubscription",
+      "description": "Subscribed YouTube channel synced across devices",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "name": { "type": "string" },
+        "url": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "subscriberCount": { "type": "integer" },
+        "notificationsEnabled": { "type": "boolean" },
+        "subscribedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "channelId",
+        "name",
+        "url",
+        "avatarUrl",
+        "subscriberCount",
+        "notificationsEnabled",
+        "subscribedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudWatchLaterVideo": {
+      "title": "CloudWatchLaterVideo",
+      "description": "Watch Later queue entry with video metadata",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "viewCount": { "type": "integer" },
+        "uploadedAtText": { "type": "string" },
+        "uploadedAtEpoch": { "type": "integer" },
+        "channelId": { "type": "string" },
+        "channelName": { "type": "string" },
+        "channelUrl": { "type": "string" },
+        "channelAvatarUrl": { "type": "string" },
+        "addedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "videoId",
+        "title",
+        "url",
+        "thumbnailUrl",
+        "durationSec",
+        "viewCount",
+        "uploadedAtText",
+        "uploadedAtEpoch",
+        "channelId",
+        "channelName",
+        "channelUrl",
+        "channelAvatarUrl",
+        "addedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudWatchHistory": {
+      "title": "CloudWatchHistory",
+      "description": "Playback position and watch count per video",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "channelId": { "type": "string" },
+        "channelName": { "type": "string" },
+        "channelAvatarUrl": { "type": "string" },
+        "positionSec": { "type": "integer" },
+        "watchCount": { "type": "integer" },
+        "watchedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "videoId",
+        "title",
+        "url",
+        "thumbnailUrl",
+        "durationSec",
+        "channelId",
+        "channelName",
+        "channelAvatarUrl",
+        "positionSec",
+        "watchCount",
+        "watchedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudPlaylist": {
+      "title": "CloudPlaylist",
+      "description": "User-created custom playlist header",
+      "type": "object",
+      "properties": {
+        "playlistSyncId": { "type": "string" },
+        "title": { "type": "string" },
+        "videoIds": { "type": "array", "items": { "type": "string" } },
+        "previewThumbnailUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["playlistSyncId", "title", "videoIds", "createdAt", "updatedAt"]
+    },
+    "CloudPlaylistItem": {
+      "title": "CloudPlaylistItem",
+      "description": "Video item inside a user playlist",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "channelId": { "type": "string" },
+        "channelName": { "type": "string" },
+        "channelAvatarUrl": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "addedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "videoId",
+        "title",
+        "url",
+        "thumbnailUrl",
+        "durationSec",
+        "channelId",
+        "channelName",
+        "channelAvatarUrl",
+        "sortOrder",
+        "addedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudSmartCollection": {
+      "title": "CloudSmartCollection",
+      "description": "User-defined dynamic Smart Collection rule synced across devices",
+      "type": "object",
+      "properties": {
+        "collectionSyncId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "keywords": { "type": "array", "items": { "type": "string" } },
+        "channelFilter": { "type": "string" },
+        "watchFilter": { "type": "string" },
+        "sourceScope": { "type": "string" },
+        "minDurationMin": { "type": "integer" },
+        "maxDurationMin": { "type": "integer" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "collectionSyncId",
+        "title",
+        "description",
+        "keywords",
+        "channelFilter",
+        "watchFilter",
+        "sourceScope",
+        "minDurationMin",
+        "maxDurationMin",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account profile owned by userId"
+    },
+    "/users/{userId}/settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Synced settings document (preferences)"
+    },
+    "/users/{userId}/subscriptions/{channelId}": {
+      "schema": { "$ref": "#/entities/CloudSubscription" },
+      "description": "Subscribed channels for the user"
+    },
+    "/users/{userId}/watchLater/{videoId}": {
+      "schema": { "$ref": "#/entities/CloudWatchLaterVideo" },
+      "description": "Saved watch-later videos"
+    },
+    "/users/{userId}/history/{videoId}": {
+      "schema": { "$ref": "#/entities/CloudWatchHistory" },
+      "description": "Watch progress and history entries"
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/CloudPlaylist" },
+      "description": "Custom playlists created by the user"
+    },
+    "/users/{userId}/playlists/{playlistId}/items/{videoId}": {
+      "schema": { "$ref": "#/entities/CloudPlaylistItem" },
+      "description": "Video entries inside a custom playlist"
+    },
+    "/users/{userId}/smartCollections/{collectionId}": {
+      "schema": { "$ref": "#/entities/CloudSmartCollection" },
+      "description": "Dynamic smart collection rules"
+    }
+  }
+}

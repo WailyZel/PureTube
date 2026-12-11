@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">PureTube</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_subscriptions">Подписки</string>
+    <string name="nav_library">Библиотека</string>
+    <string name="nav_search">Поиск</string>
+    <string name="settings_title">Настройки</string>
+    <string name="download_channel_name">Загрузки видео</string>
+    <string name="download_channel_desc">Уведомления о процессе скачивания видео</string>
+    <string name="playback_channel_name">Воспроизведение</string>
+    <string name="playback_channel_desc">Управление воспроизведением видео и аудио в фоне</string>
+    <string name="retry">Повторить</string>
+</resources>

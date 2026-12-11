@@ -1,0 +1,6 @@
+{
+  "name": "PureTube",
+  "description": "Личный клиент для просмотра YouTube без Shorts и лишних разделов, с локальной базой подписок, рекомендаций, оффлайн-загрузками и Media3-плеером.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,306 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incomingData() {
+      return request.resource.data;
+    }
+
+    function existingData() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data.keys()) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isCreatedAtUnchangedOrBackfilled() {
+      return !('createdAt' in existingData().keys())
+        || existingData().createdAt == null
+        || incomingData().createdAt == existingData().createdAt;
+    }
+
+    function isValidUserProfile(userId) {
+      let d = incomingData();
+      return d.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['uid', 'displayName', 'email', 'photoUrl', 'createdAt', 'updatedAt'])
+        && d.uid == userId
+        && isValidString(d.displayName, 0, 120)
+        && isValidString(d.email, 0, 200)
+        && isOptionalString(d, 'photoUrl', 500)
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidSettings() {
+      let d = incomingData();
+      return d.keys().hasAll([
+          'themeMode', 'accentPreset', 'dynamicColor', 'defaultPlaybackQuality',
+          'defaultDownloadQuality', 'wifiOnlyDownloads', 'sponsorBlockEnabled',
+          'watchHistoryEnabled', 'preferOriginalAudio', 'watchedDisplayMode',
+          'watchedThresholdPercent', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'themeMode', 'accentPreset', 'dynamicColor', 'defaultPlaybackQuality',
+          'defaultDownloadQuality', 'wifiOnlyDownloads', 'sponsorBlockEnabled',
+          'watchHistoryEnabled', 'preferOriginalAudio', 'watchedDisplayMode',
+          'watchedThresholdPercent', 'updatedAt'
+        ])
+        && d.themeMode in ['DARK', 'OLED', 'MIDNIGHT', 'LIGHT', 'SYSTEM']
+        && d.accentPreset in ['CORAL', 'COBALT', 'EMERALD', 'AMBER', 'TEAL', 'SLATE']
+        && d.dynamicColor is bool
+        && d.defaultPlaybackQuality in ['Q1080P', 'Q720P', 'Q480P', 'Q360P', 'AUDIO_ONLY']
+        && d.defaultDownloadQuality in ['Q1080P', 'Q720P', 'Q480P', 'Q360P', 'AUDIO_ONLY']
+        && d.wifiOnlyDownloads is bool
+        && d.sponsorBlockEnabled is bool
+        && d.watchHistoryEnabled is bool
+        && d.preferOriginalAudio is bool
+        && d.watchedDisplayMode in ['DIM_AND_BADGE', 'LOWER', 'HIDE_FULLY_WATCHED', 'HIDE_ALL_WATCHED']
+        && d.watchedThresholdPercent is int && d.watchedThresholdPercent >= 50 && d.watchedThresholdPercent <= 99
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidSubscription(channelId) {
+      let d = incomingData();
+      return d.keys().hasAll([
+          'channelId', 'name', 'url', 'avatarUrl', 'subscriberCount',
+          'notificationsEnabled', 'subscribedAt', 'createdAt', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'channelId', 'rawChannelId', 'name', 'url', 'avatarUrl', 'subscriberCount',
+          'notificationsEnabled', 'subscribedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(d.channelId)
+        && d.channelId == channelId
+        && isOptionalString(d, 'rawChannelId', 128)
+        && isValidString(d.name, 1, 200)
+        && isValidString(d.url, 0, 500)
+        && isValidString(d.avatarUrl, 0, 500)
+        && d.subscriberCount is int && d.subscriberCount >= -1
+        && d.notificationsEnabled is bool
+        && d.subscribedAt is int && d.subscribedAt >= 0
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidWatchLater(videoId) {
+      let d = incomingData();
+      return d.keys().hasAll([
+          'videoId', 'title', 'url', 'thumbnailUrl', 'durationSec', 'viewCount',
+          'uploadedAtText', 'uploadedAtEpoch', 'channelId', 'channelName',
+          'channelUrl', 'channelAvatarUrl', 'addedAt', 'createdAt', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'videoId', 'title', 'url', 'thumbnailUrl', 'durationSec', 'viewCount',
+          'uploadedAtText', 'uploadedAtEpoch', 'channelId', 'channelName',
+          'channelUrl', 'channelAvatarUrl', 'addedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(d.videoId)
+        && d.videoId == videoId
+        && isValidString(d.title, 1, 300)
+        && isValidString(d.url, 0, 500)
+        && isValidString(d.thumbnailUrl, 0, 500)
+        && d.durationSec is int && d.durationSec >= 0
+        && d.viewCount is int && d.viewCount >= -1
+        && isValidString(d.uploadedAtText, 0, 100)
+        && d.uploadedAtEpoch is int && d.uploadedAtEpoch >= 0
+        && isValidString(d.channelId, 0, 128)
+        && isValidString(d.channelName, 0, 200)
+        && isValidString(d.channelUrl, 0, 500)
+        && isValidString(d.channelAvatarUrl, 0, 500)
+        && d.addedAt is int && d.addedAt >= 0
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidHistory(videoId) {
+      let d = incomingData();
+      return d.keys().hasAll([
+          'videoId', 'title', 'url', 'thumbnailUrl', 'durationSec',
+          'channelId', 'channelName', 'channelAvatarUrl',
+          'positionSec', 'watchCount', 'watchedAt', 'createdAt', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'videoId', 'title', 'url', 'thumbnailUrl', 'durationSec',
+          'channelId', 'channelName', 'channelAvatarUrl',
+          'positionSec', 'watchCount', 'watchedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(d.videoId)
+        && d.videoId == videoId
+        && isValidString(d.title, 1, 300)
+        && isValidString(d.url, 0, 500)
+        && isValidString(d.thumbnailUrl, 0, 500)
+        && d.durationSec is int && d.durationSec >= 0
+        && isValidString(d.channelId, 0, 128)
+        && isValidString(d.channelName, 0, 200)
+        && isValidString(d.channelAvatarUrl, 0, 500)
+        && d.positionSec is int && d.positionSec >= 0
+        && d.watchCount is int && d.watchCount >= 1
+        && d.watchedAt is int && d.watchedAt >= 0
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidPlaylist(playlistId) {
+      let d = incomingData();
+      return d.keys().hasAll(['playlistSyncId', 'title', 'videoIds', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['playlistSyncId', 'title', 'videoIds', 'previewThumbnailUrl', 'createdAt', 'updatedAt'])
+        && isValidId(d.playlistSyncId)
+        && d.playlistSyncId == playlistId
+        && isValidString(d.title, 1, 150)
+        && d.videoIds is list && d.videoIds.size() <= 200
+        && isOptionalString(d, 'previewThumbnailUrl', 500)
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidPlaylistItem(videoId) {
+      let d = incomingData();
+      return d.keys().hasAll([
+          'videoId', 'title', 'url', 'thumbnailUrl', 'durationSec',
+          'channelId', 'channelName', 'channelAvatarUrl',
+          'sortOrder', 'addedAt', 'createdAt', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'videoId', 'title', 'url', 'thumbnailUrl', 'durationSec',
+          'channelId', 'channelName', 'channelAvatarUrl',
+          'sortOrder', 'addedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(d.videoId)
+        && d.videoId == videoId
+        && isValidString(d.title, 1, 300)
+        && isValidString(d.url, 0, 500)
+        && isValidString(d.thumbnailUrl, 0, 500)
+        && d.durationSec is int && d.durationSec >= 0
+        && isValidString(d.channelId, 0, 128)
+        && isValidString(d.channelName, 0, 200)
+        && isValidString(d.channelAvatarUrl, 0, 500)
+        && d.sortOrder is int && d.sortOrder >= 0
+        && d.addedAt is int && d.addedAt >= 0
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidSmartCollection(collectionId) {
+      let d = incomingData();
+      return d.keys().hasAll([
+          'collectionSyncId', 'title', 'description', 'keywords', 'channelFilter',
+          'watchFilter', 'sourceScope', 'minDurationMin', 'maxDurationMin',
+          'pinned', 'createdAt', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'collectionSyncId', 'title', 'description', 'keywords', 'channelFilter',
+          'watchFilter', 'sourceScope', 'minDurationMin', 'maxDurationMin',
+          'pinned', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(d.collectionSyncId)
+        && d.collectionSyncId == collectionId
+        && isValidString(d.title, 1, 150)
+        && isValidString(d.description, 0, 400)
+        && d.keywords is list && d.keywords.size() <= 25
+        && isValidString(d.channelFilter, 0, 150)
+        && d.watchFilter in ['ANY', 'UNWATCHED_ONLY', 'IN_PROGRESS', 'WATCHED_ONLY']
+        && d.sourceScope in ['ALL_LOCAL', 'SUBSCRIPTIONS_ONLY', 'WATCH_LATER_ONLY']
+        && d.minDurationMin is int && d.minDurationMin >= 0 && d.minDurationMin <= 1440
+        && d.maxDurationMin is int && d.maxDurationMin >= 0 && d.maxDurationMin <= 1440
+        && d.pinned is bool
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(userId);
+      allow update: if isOwner(userId) && isValidUserProfile(userId)
+        && (!('uid' in existingData().keys()) || incomingData().uid == existingData().uid)
+        && isCreatedAtUnchangedOrBackfilled();
+      allow delete: if isOwner(userId);
+
+      match /settings/{settingsId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && settingsId == 'preferences' && isValidSettings();
+        allow update: if isOwner(userId) && settingsId == 'preferences' && isValidSettings();
+        allow delete: if isOwner(userId);
+      }
+
+      match /subscriptions/{channelId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(channelId) && isValidSubscription(channelId);
+        allow update: if isOwner(userId) && isValidSubscription(channelId)
+          && (!('channelId' in existingData().keys()) || incomingData().channelId == existingData().channelId)
+          && isCreatedAtUnchangedOrBackfilled();
+        allow delete: if isOwner(userId);
+      }
+
+      match /watchLater/{videoId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(videoId) && isValidWatchLater(videoId);
+        allow update: if isOwner(userId) && isValidWatchLater(videoId)
+          && (!('videoId' in existingData().keys()) || incomingData().videoId == existingData().videoId)
+          && isCreatedAtUnchangedOrBackfilled();
+        allow delete: if isOwner(userId);
+      }
+
+      match /history/{videoId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(videoId) && isValidHistory(videoId);
+        allow update: if isOwner(userId) && isValidHistory(videoId)
+          && (!('videoId' in existingData().keys()) || incomingData().videoId == existingData().videoId)
+          && isCreatedAtUnchangedOrBackfilled();
+        allow delete: if isOwner(userId);
+      }
+
+      match /playlists/{playlistId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(playlistId) && isValidPlaylist(playlistId);
+        allow update: if isOwner(userId) && isValidPlaylist(playlistId)
+          && (!('playlistSyncId' in existingData().keys()) || incomingData().playlistSyncId == existingData().playlistSyncId)
+          && isCreatedAtUnchangedOrBackfilled();
+        allow delete: if isOwner(userId);
+
+        match /items/{videoId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidId(videoId) && isValidPlaylistItem(videoId);
+          allow update: if isOwner(userId) && isValidPlaylistItem(videoId)
+            && (!('videoId' in existingData().keys()) || incomingData().videoId == existingData().videoId)
+            && isCreatedAtUnchangedOrBackfilled();
+          allow delete: if isOwner(userId);
+        }
+      }
+
+      match /smartCollections/{collectionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(collectionId) && isValidSmartCollection(collectionId);
+        allow update: if isOwner(userId) && isValidSmartCollection(collectionId)
+          && (!('collectionSyncId' in existingData().keys()) || incomingData().collectionSyncId == existingData().collectionSyncId)
+          && isCreatedAtUnchangedOrBackfilled();
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

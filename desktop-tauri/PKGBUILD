@@ -1,0 +1,48 @@
+# Maintainer: PureTube
+pkgname=puretube-desktop
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="PureTube Desktop (Tauri v2) — YouTube клиент без рекламы с Cloud Sync, SponsorBlock и yt-dlp для CachyOS/COSMIC"
+arch=('x86_64')
+license=('MIT')
+depends=(
+  'webkit2gtk-4.1'
+  'gtk3'
+  'libayatana-appindicator'
+  'yt-dlp'
+  'ffmpeg'
+)
+optdepends=(
+  'mpv: аппаратное воспроизведение 1080p/4K (VA-API / Vulkan на Wayland)'
+)
+makedepends=(
+  'rust'
+  'cargo'
+  'nodejs'
+  'npm'
+)
+
+build() {
+  cd "$startdir"
+  npm ci
+  npx tauri build --no-bundle
+}
+
+package() {
+  cd "$startdir"
+  install -Dm755 "src-tauri/target/release/puretube" "$pkgdir/usr/bin/puretube"
+  install -Dm644 "src-tauri/icons/icon.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/puretube.png"
+  install -Dm644 "src-tauri/icons/128x128.png" "$pkgdir/usr/share/icons/hicolor/128x128/apps/puretube.png"
+
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/puretube.desktop" <<'EOF'
+[Desktop Entry]
+Name=PureTube
+Comment=Ad-free YouTube desktop client with Cloud Sync & SponsorBlock
+Exec=/usr/bin/puretube
+Icon=puretube
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;Network;
+StartupWMClass=puretube
+EOF
+}
